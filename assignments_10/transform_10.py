@@ -162,7 +162,7 @@ def weather_flow():
 if __name__ == "__main__":
     weather_flow()
 
-# Reflection: 
+# Reflection
 # My classifier was trained on Chicago weather data, but I loaded Naperville
 # weather in Week 9, so I would not expect the predictions to be perfectly
 # accurate. The model learned what a good running day means for Chicago's
@@ -170,3 +170,18 @@ if __name__ == "__main__":
 # to it. The two cities are close together and have similar weather, though,
 # so I expect the predictions to still be reasonable, just less reliable on
 # borderline days.
+#
+# The LLM can't override the classifier. It only gets the prediction as part
+# of its prompt and writes a sentence about it, and my prompt even tells it
+# not to disagree, so it is purely additive. The good side is that the label
+# stays consistent and reproducible. The bad side is that if the classifier
+# is wrong, the LLM will confidently explain the wrong answer and make it
+# sound believable, like the summary that used the prediction as its reason.
+#
+# With 50,000 records, my main concern would be latency, then cost. My run
+# took about 5 minutes for 366 records, so 50,000 would take over 10 hours
+# because I call the API one record at a time. gpt-4o-mini is cheap, but
+# 50,000 calls still add up. I would send requests in parallel with a rate
+# limit, retry failed calls, and upsert in batches so one crash doesn't lose
+# everything, since my script only loads at the end. I would also keep the
+# incremental check so nothing is processed twice.
